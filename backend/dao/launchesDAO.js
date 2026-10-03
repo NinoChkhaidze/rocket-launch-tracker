@@ -1,0 +1,78 @@
+/*
+Name: Nino Chkhaidze
+Date: October 2, 2026
+*/
+
+import mongodb from "mongodb"
+const ObjectId = mongodb.ObjectId
+let launches
+
+export default class LaunchesDAO {
+  static async injectDB(connection) {
+    if (launches) {
+      return
+    } try {
+      launches = connection.db(process.env.LAUNCHES_NS).collection("launches_nc582")
+    } catch (e) {
+      console.error(`Unable to connect to launches collection: ${e}`)
+    }
+  }
+
+  static async getLaunches({
+    filters = {},
+    pageNumber = 0,
+    itemsPerPage = 20
+  } = {}) {
+    let query = {}
+
+    if (filters.name) {
+      query.name = {
+        $regex: filters.name,
+        $options: "i"
+      }
+    }
+
+    if (filters.status) {
+      query["status.name"] = {
+        $regex: filters.status,
+        $options: "i"
+      }
+    }
+    
+    if (filters.rocket) {
+        query["rocket.configuration.name"] = {
+            $regex: filters.rocket,
+            $options: "i"
+        }   
+    }
+
+    if (filters.mission) {
+        query["mission.name"] = {
+            $regex: filters.mission,
+            $options: "i"
+        }
+    }
+
+    try {
+      const launchesList = await launches
+        .find(query)
+        .limit(itemsPerPage)
+        .skip(itemsPerPage * pageNumber)
+        .toArray()
+
+      const totalNumLaunches = await launches.countDocuments(query)
+
+      return {
+        launchesList,
+        totalNumLaunches
+      }
+    } catch (error) {
+      console.error(`Unable to retrieve launches: ${error}`)
+
+      return {
+        launchesList: [],
+        totalNumLaunches: 0
+      }
+    }
+  }
+}
