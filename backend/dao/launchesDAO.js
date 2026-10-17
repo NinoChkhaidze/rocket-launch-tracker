@@ -1,6 +1,7 @@
 /*
 Name: Nino Chkhaidze
-Date: October 2, 2026
+CUD MongoDB Data using Node.js
+Date: October 16, 2026
 */
 
 import mongodb from "mongodb"

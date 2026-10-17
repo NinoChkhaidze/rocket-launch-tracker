@@ -1,12 +1,13 @@
 /*
 Name: Nino Chkhaidze
-Date: October 2, 2026
+Date: October 16, 2026
 */
 
 import app from "./server.js"
 import mongodb from "mongodb"
 import dotenv from "dotenv"
 import LaunchesDAO from "./dao/launchesDAO.js"
+import CommentsDAO from "./dao/commentsDAO.js"
 
 async function main() {
   dotenv.config()
@@ -17,6 +18,7 @@ async function main() {
   try {
     await client.connect()
     await LaunchesDAO.injectDB(client)
+    await CommentsDAO.injectDB(client)
 
     app.listen(port, () => {
       console.log(`server is running on port: ${port}`)
