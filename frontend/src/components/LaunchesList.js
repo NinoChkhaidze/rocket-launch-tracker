@@ -1,10 +1,9 @@
 /*
-Nino (Nintsi) Chkhaidze
-October 30, 2026
-Phase 4
-IT302, 001 Section
-nc582@njit.edu
+Name: Nino Chkhaidze
+CUD Node.js Data using React.js
+Date: November 20, 2026
 */
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "react-bootstrap/Card";

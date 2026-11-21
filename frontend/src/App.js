@@ -1,13 +1,13 @@
 /*
-Nino (Nintsi) Chkhaidze
-October 30, 2026
-Phase 4
-IT302, 001 Section
-nc582@njit.edu
+Name: Nino Chkhaidze
+CUD Node.js Data using React.js
+Date: November 20, 2026
 */
+
 import './App.css';
 import { Routes, Route, NavLink } from "react-router-dom";
 import React, { useState } from "react";
+import Login from './components/login';
 
 import Launch from './components/Launch';
 import LaunchesList from './components/LaunchesList';
@@ -15,17 +15,18 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
+import AddComment from './components/AddComment';
 
 function App() {
   
-  const [user, setUser] = useState(false);
+  const [user, setUser] = useState(null);
 
-  function login() {
-    setUser(true);
+  function login(user) {
+    setUser(user);
   }
 
   function logout() {
-    setUser(false);
+    setUser(null);
   }
 
   return (
@@ -44,7 +45,7 @@ function App() {
             {user ? (
               <Nav.Link onClick={logout}>Logout User</Nav.Link>
             ) : (
-              <Nav.Link onClick={login}>Login</Nav.Link>
+              <Nav.Link as={NavLink} to="/login">Login</Nav.Link>
             )}
           </Nav>
         </Navbar.Collapse>
@@ -53,8 +54,11 @@ function App() {
       <Routes>
         <Route path="/" element={<LaunchesList />} />
         <Route path="/launches" element={<LaunchesList />} />
-        <Route path="/launches/:id" element={<Launch />} />
+        <Route path="/launches/:id" element={<Launch user={user} />} />
+        <Route path="/login" element={<Login login={login} />} />
+        <Route path="/launches/:id/comment" element={<AddComment user={user} />} />
       </Routes>
+
     </div>
   );
   

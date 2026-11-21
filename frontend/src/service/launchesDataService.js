@@ -1,10 +1,9 @@
 /*
-Nino (Nintsi) Chkhaidze
-October 30, 2026
-Phase 4
-IT302, 001 Section
-nc582@njit.edu
+Name: Nino Chkhaidze
+CUD Node.js Data using React.js
+Date: November 20, 2026
 */
+
 import axios from "axios";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -24,6 +23,21 @@ class LaunchesDataService {
     return axios.get(
       `${BACKEND_URL}/api/v1/nc582/launches?${by}=${query}`
     );
+  }
+
+  createComment(data) {
+    return axios.post(`${BACKEND_URL}/api/v1/nc582/launches/comment`, data)
+  }
+
+  updateComment(data) {
+    return axios.put(`${BACKEND_URL}/api/v1/nc582/launches/comment`, data)
+  }
+
+  deleteComment(id, userId) {
+    return axios.delete(
+      `${BACKEND_URL}/api/v1/nc582/launches/comment`,
+      { data: { commentId: id, userId: userId } }
+    )
   }
 }
 
