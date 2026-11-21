@@ -1,6 +1,7 @@
 /*
 Name: Nino Chkhaidze
-Date: October 2, 2026
+CUD Node.js Data using React.js
+Date: November 20, 2026
 */
 
 import LaunchesDAO from "../dao/launchesDAO.js"
@@ -47,4 +48,20 @@ export default class LaunchesController {
       res.status(500).json({ error: error.message })
     }
   }
+
+  static async apiGetLaunchById(req, res) {
+  try {
+    const launch = await LaunchesDAO.getLaunchById(req.params.id)
+
+    if (!launch) {
+      res.status(404).json({ error: "Launch not found" })
+      return
+    }
+
+    res.json(launch)
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: error.message })
+  }
+}
 }

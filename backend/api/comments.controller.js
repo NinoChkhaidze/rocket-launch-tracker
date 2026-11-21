@@ -1,7 +1,7 @@
 /*
 Name: Nino Chkhaidze
-CUD MongoDB Data using Node.js
-Date: October 16, 2026
+CUD Node.js Data using React.js
+Date: November 20, 2026
 */
 
 import CommentsDAO from '../dao/commentsDAO.js'

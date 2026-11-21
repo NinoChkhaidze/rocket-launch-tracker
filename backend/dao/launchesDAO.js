@@ -1,7 +1,7 @@
 /*
 Name: Nino Chkhaidze
-CUD MongoDB Data using Node.js
-Date: October 16, 2026
+CUD Node.js Data using React.js
+Date: November 20, 2026
 */
 
 import mongodb from "mongodb"
@@ -76,4 +76,30 @@ export default class LaunchesDAO {
       }
     }
   }
+
+  static async getLaunchById(id) {
+  
+    try {
+      return await launches.aggregate([
+        {
+          $match: {
+            _id: new ObjectId(id)
+          }
+        },
+        { $lookup:
+          {
+            from: 'comments_nc582',
+            localField: '_id',
+            foreignField: 'launchId',
+            as: 'comments'
+          }
+        }
+      ]).next()
+    }
+    catch (error) {
+      console.error(`Unable to retrieve launch by ID: ${error}`)
+      return null
+    }
+  }
+
 }

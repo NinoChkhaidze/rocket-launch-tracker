@@ -1,7 +1,7 @@
 /*
 Name: Nino Chkhaidze
-CUD MongoDB Data using Node.js
-Date: October 16, 2026
+CUD Node.js Data using React.js
+Date: November 20, 2026
 */
 
 import mongodb from "mongodb"
@@ -25,7 +25,7 @@ export default class CommentsDAO {
         username: user.name,
         userId: user._id,
         text: text,
-        launchId: launchId,
+        launchId: ObjectId.createFromHexString(launchId),
         lastModified: new Date()
       }
       return await comments.insertOne(commentDoc)
