@@ -18,13 +18,16 @@ import LaunchesDataService from "../service/launchesDataService";
 function LaunchesList() {
   const [launches, setLaunches] = useState([]);
   const [searchName, setSearchName] = useState("");
+  const [page, setPage] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(6);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     retrieveLaunches();
-  }, []);
+  }, [page, itemsPerPage]);
 
   function retrieveLaunches() {
-    LaunchesDataService.getAll()
+    LaunchesDataService.getAll(page, itemsPerPage)
       .then((response) => {
         setLaunches(response.data.launches);
       })
@@ -41,6 +44,7 @@ function LaunchesList() {
       .then((response) => {
         console.log("Search response:", response.data);
         setLaunches(response.data.launches);
+        setSearching(true);
       })
       .catch((error) => {
         console.error("Error searching launches:", error);
@@ -49,7 +53,12 @@ function LaunchesList() {
 
   function showAllLaunches() {
     setSearchName("");
-    retrieveLaunches();
+    setSearching(false);
+    if (page === 0) {
+      retrieveLaunches();
+    } else {
+      setPage(0);
+    }
   }
 
   return (
@@ -108,6 +117,39 @@ function LaunchesList() {
           </Col>
         ))}
       </Row>
+
+      {!searching && (
+        <div className="d-flex justify-content-center align-items-center gap-3 my-4">
+          <Button
+            variant="outline-dark"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+          >Previous
+          </Button>
+
+          <span>Page {page + 1}</span>
+
+          <Button
+            variant="outline-dark"
+            disabled={launches.length < itemsPerPage}
+            onClick={() => setPage(page + 1)}
+          >Next
+          </Button>
+
+          <Form.Select
+            style={{ width: "auto" }}
+            value={itemsPerPage}
+            onChange={(e) => {
+              setItemsPerPage(Number(e.target.value));
+              setPage(0);
+            }}
+          >
+            <option value={3}>3 per page</option>
+            <option value={6}>6 per page</option>
+            <option value={12}>12 per page</option>
+          </Form.Select>
+        </div>
+      )}
     </Container>
   );
 
