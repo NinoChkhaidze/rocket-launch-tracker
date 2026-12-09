@@ -10,6 +10,11 @@ import { Link, useParams, useLocation} from "react-router-dom"
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 
+import Container from 'react-bootstrap/Container';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
+import Card from 'react-bootstrap/Card';
+
 const AddComment = (props) => {
   let editing = false
   let initialCommentState = ""
@@ -61,7 +66,12 @@ const AddComment = (props) => {
   }
 
   return (
-    <div>
+    <Container>
+      <Row className="justify-content-center">
+        <Col md={8} lg={6}>
+        <Card className="mt-5 shadow-sm">
+        <Card.Body>
+
       {submitted ? (
         <div>
           <h5>Comment submitted successfully</h5>
@@ -71,7 +81,7 @@ const AddComment = (props) => {
         </div>
       ) : (
         <Form>
-          <Form.Group>
+          <Form.Group className="mb-3">
             <Form.Label>{editing ? "Edit" : "Create"} Comment</Form.Label>
             <Form.Control
               type="text"
@@ -81,12 +91,16 @@ const AddComment = (props) => {
             />
           </Form.Group>
 
-          <Button variant="primary" onClick={saveComment}>
+          <Button variant="primary" onClick={saveComment} className="w-100">
             Submit
           </Button>
         </Form>
       )}
-    </div>
+      </Card.Body>
+      </Card>
+      </Col>
+      </Row>
+    </Container>
   )
 }
 

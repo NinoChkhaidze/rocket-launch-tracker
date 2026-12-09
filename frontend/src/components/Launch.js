@@ -61,7 +61,7 @@ const Launch = (props) => {
   <Card.Body>
     <Row>
       <Col md={4}>
-      {launch.image && <Image src={launch.image} fluid rounded className="w-100" />}
+      {launch.image && <Image src={launch.image} rounded className="w-100" style={{ height: "340px", objectFit: "cover" }} />}
       </Col>
 
       <Col md={8}><Row className="mb-2">
@@ -112,9 +112,14 @@ const Launch = (props) => {
     )}
 
     {props.user ? (
-      <Link to={"/launches/" + id + "/comment"}>
-      Add Comment </Link>)
-      : (<p>Please log in to add a comment.</p>)}
+      <Button as={Link} to={"/launches/" + id + "/comment"} variant="primary">
+        Add Comment
+      </Button>
+    ) : (
+      <p className="mb-0">
+        Please <Link to="/login">log in</Link> to add a comment.
+      </p>
+    )}
 
   </Card.Body>
   </Card>
@@ -125,25 +130,28 @@ const Launch = (props) => {
 
       {launch.comments.map((comment, index) => {
         return (
-          <Card key={index} className="mb-3">
+          <Card key={index} className="mb-3 shadow-sm border-0 border-start border-primary border-4 bg-light border-secondary">
             <Card.Body>
-              <h5>
-                {comment.username + " commented on " +
-                  new Date(comment.lastModified).toDateString()}
-              </h5>
+              <h6>
+                <strong>{comment.username}</strong>
+                <span className="text-muted"> commented on </span>
+                {new Date(comment.lastModified).toDateString()}
+              </h6>
+
               <p>{comment.text}</p>
               {props.user && props.user.id === comment.userId && (
-                <Row>
-                  <Col>
+                <Row className="align-items-center">
+                  <Col xs="auto">
                     <Link
                       to={"/launches/" + id + "/comment"}
                       state={{ currentComment: comment }}>
                       Edit
                     </Link>
                   </Col>
-                  <Col>
+                  <Col xs = "auto">
                     <Button
                       variant="link"
+                      className="p-0"
                       onClick={() => {
                         if (window.confirm("Are you sure you want to delete this comment?")) {
                           deleteComment(comment._id, index);

@@ -84,11 +84,12 @@ function LaunchesList() {
         </Button>
       </Form>
 
-      <Row>
+      <Row className="g-4">
         {launches.map((launch) => (
-          <Col md={4} key={launch._id} className="mb-4">
-            <Card>
-              <Card.Body>
+          <Col md={4} key={launch._id} className="g-4">
+            <Card className = "h-100">
+              <Card.Img variant="top" src={launch.image} alt={launch.name} style={{ height: "220px", objectFit: "cover" }}/>
+              <Card.Body className="d-flex flex-column">
                 <Card.Title>{launch.name}</Card.Title>
 
                 <Card.Text>
@@ -99,7 +100,7 @@ function LaunchesList() {
                   Mission: {launch.mission?.name || "Unknown"}
                 </Card.Text>
 
-                <Link to={`/launches/${launch._id}`}>
+                <Link to={`/launches/${launch._id}`} className="mt-auto">
                   View Launch Details
                 </Link>
               </Card.Body>
