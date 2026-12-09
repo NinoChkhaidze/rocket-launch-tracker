@@ -26,14 +26,20 @@ const AddComment = (props) => {
 
   const [comment, setComment] = useState(initialCommentState)
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState("")
   let { id } = useParams();
 
   const onChangeComment = e => {
     const comment = e.target.value
     setComment(comment);
+    setError("");
   }
 
   const saveComment = () => {
+    if (comment.trim() === "") {
+      setError("Comment cannot be empty.");
+      return;
+    }
     if (editing) {
       var data = {
         commentId: location.state.currentComment._id,
@@ -88,7 +94,11 @@ const AddComment = (props) => {
               required
               value={comment}
               onChange={onChangeComment}
+              isInvalid={error !== ""}
             />
+            <Form.Control.Feedback type="invalid">
+              {error}
+            </Form.Control.Feedback>
           </Form.Group>
 
           <Button variant="success" onClick={saveComment} className="w-100">
