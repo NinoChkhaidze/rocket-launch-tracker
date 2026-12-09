@@ -54,6 +54,10 @@ export default class LaunchesDAO {
         }
     }
 
+    if (filters.company) {
+      query["launch_service_provider.name"] = filters.company
+    }
+
     try {
       const launchesList = await launches
         .find(query)

@@ -29,6 +29,10 @@ export default class LaunchesController {
         filters.mission = req.query.mission
       }
 
+      if (req.query.company) {
+        filters.company = req.query.company
+      }
+
       const { launchesList, totalNumLaunches } =
         await LaunchesDAO.getLaunches({
           filters,
