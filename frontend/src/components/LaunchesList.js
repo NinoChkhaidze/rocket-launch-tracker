@@ -15,6 +15,19 @@ import Button from "react-bootstrap/Button";
 
 import LaunchesDataService from "../service/launchesDataService";
 
+const companies = [
+  "SpaceX",
+  "Rocket Lab",
+  "China Aerospace Science and Technology Corporation",
+  "Arianespace",
+  "United Launch Alliance",
+  "Russian Federal Space Agency (ROSCOSMOS)",
+  "Mitsubishi Heavy Industries",
+  "Korea Aerospace Research Institute",
+  "HyImpulse",
+  "CAS Space",
+];
+
 function LaunchesList() {
   const [launches, setLaunches] = useState([]);
   const [searchName, setSearchName] = useState("");
@@ -51,6 +64,23 @@ function LaunchesList() {
       });
   }
 
+  function findByCompany(event) {
+    const company = event.target.value;
+    setSearchName("");
+    if (company === "") {
+      showAllLaunches();
+      return;
+    }
+    LaunchesDataService.find(encodeURIComponent(company), "company")
+      .then((response) => {
+        setLaunches(response.data.launches);
+        setSearching(true);
+      })
+      .catch((error) => {
+        console.error("Error filtering by company:", error);
+      });
+  }
+
   function showAllLaunches() {
     setSearchName("");
     setSearching(false);
@@ -75,6 +105,16 @@ function LaunchesList() {
             value={searchName}
             onChange={onChangeSearchName}
           />
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>Filter by company</Form.Label>
+          <Form.Select onChange={findByCompany}>
+            <option value="">All companies</option>
+            {companies.map((company) => (
+              <option key={company} value={company}>{company}</option>
+            ))}
+          </Form.Select>
         </Form.Group>
 
         <Button
