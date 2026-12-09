@@ -60,7 +60,7 @@ const onChangeId = e => {
           onChange={onChangeId}
         />
       </Form.Group>
-      <Button variant="primary" onClick={handleSubmit} className="w-100" size="lg">
+      <Button variant="success" onClick={handleSubmit} className="w-100" size="lg">
         Submit
       </Button>
    </Form>
@@ -77,7 +77,7 @@ const onChangeId = e => {
               <Card.Body>
                 <Card.Title>Signed in as {name}</Card.Title>
                 <Card.Text>You can now add comments to launches.</Card.Text>
-                <Button as={Link} to="/launches" variant="primary">View launches</Button>
+                <Button as={Link} to="/launches" variant="success">View launches</Button>
               </Card.Body>
             </Card>
           </Col>

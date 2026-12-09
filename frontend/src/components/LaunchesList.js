@@ -69,7 +69,7 @@ function LaunchesList() {
         </Form.Group>
 
         <Button
-          variant="primary"
+          variant="success"
           type="button"
           onClick={findByName}
           className="me-2"
@@ -77,7 +77,7 @@ function LaunchesList() {
         </Button>
 
         <Button
-          variant="secondary"
+          variant="outline-dark"
           type="button"
           onClick={showAllLaunches}
         >Show All

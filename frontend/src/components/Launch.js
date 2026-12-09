@@ -112,7 +112,7 @@ const Launch = (props) => {
     )}
 
     {props.user ? (
-      <Button as={Link} to={"/launches/" + id + "/comment"} variant="primary">
+      <Button as={Link} to={"/launches/" + id + "/comment"} variant="success">
         Add Comment
       </Button>
     ) : (
@@ -126,11 +126,9 @@ const Launch = (props) => {
 
   <br></br>
   <h4 className="mt-4 mb-3">Comments</h4>
-  <br></br>
-
       {launch.comments.map((comment, index) => {
         return (
-          <Card key={index} className="mb-3 shadow-sm border-0 border-start border-primary border-4 bg-light border-secondary">
+          <Card key={index} className="mb-3 shadow-sm border-0 border-start border-success border-4 bg-light">
             <Card.Body>
               <h6>
                 <strong>{comment.username}</strong>

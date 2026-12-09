@@ -91,7 +91,7 @@ const AddComment = (props) => {
             />
           </Form.Group>
 
-          <Button variant="primary" onClick={saveComment} className="w-100">
+          <Button variant="success" onClick={saveComment} className="w-100">
             Submit
           </Button>
         </Form>
