@@ -4,114 +4,90 @@ CUD Node.js Data using React.js
 Date: November 20, 2026
 */
 
-import React, { useState } from 'react'
-import LaunchesDataService from '../service/launchesDataService';
-import { Link, useParams, useLocation} from "react-router-dom"
-import Form from 'react-bootstrap/Form';
-import Button from 'react-bootstrap/Button';
+import { useState } from "react";
+import { Link, useParams, useLocation } from "react-router-dom";
+import LaunchesDataService from "../service/launchesDataService";
 
-import Container from 'react-bootstrap/Container';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
-import Card from 'react-bootstrap/Card';
-
-const AddComment = (props) => {
-  let editing = false
-  let initialCommentState = ""
+const AddComment = ({ user }) => {
   const location = useLocation();
-  if (location.state && location.state.currentComment) {
-    editing = true
-    initialCommentState = location.state.currentComment.text
-  }
+  const current = location.state?.currentComment;
+  const editing = Boolean(current);
 
-  const [comment, setComment] = useState(initialCommentState)
-  const [submitted, setSubmitted] = useState(false)
-  const [error, setError] = useState("")
-  let { id } = useParams();
+  const [comment, setComment] = useState(current?.text || "");
+  const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const { id } = useParams();
 
-  const onChangeComment = e => {
-    const comment = e.target.value
-    setComment(comment);
-    setError("");
-  }
-
-  const saveComment = () => {
+  const saveComment = (event) => {
+    event.preventDefault();
     if (comment.trim() === "") {
       setError("Comment cannot be empty.");
       return;
     }
-    if (editing) {
-      var data = {
-        commentId: location.state.currentComment._id,
-        text: comment,
-        userId: props.user.id
-      }
-      LaunchesDataService.updateComment(data)
-        .then(response => {
-          setSubmitted(true);
-          console.log(response.data)
-        })
-        .catch(e => {
-          console.log(e);
-        })
-    } else {
-      var data = {
-        launchId: id,
-        text: comment,
-        username: props.user.name,
-        userId: props.user.id
-      }
-      LaunchesDataService.createComment(data)
-        .then(response => {
-          setSubmitted(true)
-        })
-        .catch(e => {
-          console.log(e);
-        })
-    }
-  }
+    setSaving(true);
+    setError("");
+
+    const request = editing
+      ? LaunchesDataService.updateComment({ commentId: current._id, text: comment, userId: user.id })
+      : LaunchesDataService.createComment({
+          launchId: id,
+          text: comment,
+          username: user.name,
+          userId: user.id,
+        });
+
+    request
+      .then(() => setSubmitted(true))
+      .catch((e) => {
+        console.error(e);
+        setError("Could not save your comment. Please try again.");
+      })
+      .finally(() => setSaving(false));
+  };
+
+  const back = <Link to={"/launches/" + id}>Back to launch</Link>;
 
   return (
-    <Container>
-      <Row className="justify-content-center">
-        <Col md={8} lg={6}>
-        <Card className="mt-5 shadow-sm">
-        <Card.Body>
-
-      {submitted ? (
-        <div>
-          <h5>Comment submitted successfully</h5>
-          <Link to={"/launches/" + id}>
-            Back to Launch
-          </Link>
-        </div>
-      ) : (
-        <Form>
-          <Form.Group className="mb-3">
-            <Form.Label>{editing ? "Edit" : "Create"} Comment</Form.Label>
-            <Form.Control
-              type="text"
+    <main className="container page">
+      <div className="form-card">
+        {!user ? (
+          <>
+            <h1>Log in to comment</h1>
+            <p><Link to="/login">Log in</Link> first, then open the launch again.</p>
+            {back}
+          </>
+        ) : submitted ? (
+          <div role="status">
+            <h1>Comment submitted</h1>
+            {back}
+          </div>
+        ) : (
+          <form onSubmit={saveComment} noValidate>
+            <h1>{editing ? "Edit" : "Add"} comment</h1>
+            <label htmlFor="comment">Your comment</label>
+            <textarea
+              id="comment"
+              rows={4}
               required
               value={comment}
-              onChange={onChangeComment}
-              isInvalid={error !== ""}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "comment-error" : undefined}
+              onChange={(e) => {
+                setComment(e.target.value);
+                setError("");
+              }}
             />
-            <Form.Control.Feedback type="invalid">
-              {error}
-            </Form.Control.Feedback>
-          </Form.Group>
-
-          <Button variant="success" onClick={saveComment} className="w-100">
-            Submit
-          </Button>
-        </Form>
-      )}
-      </Card.Body>
-      </Card>
-      </Col>
-      </Row>
-    </Container>
-  )
-}
+            {error && <p id="comment-error" className="form-error" role="alert">{error}</p>}
+            <button type="submit" className="button" disabled={saving}>
+              {saving ? "Saving…" : "Submit"}
+            </button>
+            {back}
+          </form>
+        )}
+      </div>
+    </main>
+  );
+};
 
 export default AddComment;

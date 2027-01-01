@@ -4,88 +4,47 @@ CUD Node.js Data using React.js
 Date: November 20, 2026
 */
 
-import React, { useState, useEffect } from 'react'
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import Alert from 'react-bootstrap/Alert';
-import Form from 'react-bootstrap/Form';
-import Button from 'react-bootstrap/Button';
-import Container from 'react-bootstrap/Container';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
-import Card from 'react-bootstrap/Card';
 
-function Login({ login }) {
-  const [name, setName] = useState("")
-  const [id, setId] = useState("")
-  const [user, setUser] = useState(null);
-  useEffect(() => {
-    login(user);
-  }, [login, user]);
+function Login({ user, login }) {
+  const [name, setName] = useState("");
+  const [id, setId] = useState("");
+  const [error, setError] = useState("");
 
-  const onChangeName = e => {
-    const name = e.target.value
-    setName(name);
-  }
-const onChangeId = e => {
-    const id = e.target.value
-    setId(id);
-  }
-  const handleSubmit = () => {
-    setUser({ name: name, id: id })
-  }
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!name.trim() || !id.trim()) {
+      setError("Enter both a username and an ID.");
+      return;
+    }
+    login({ name, id });
+  };
+
   return (
-    <div>
-      {user == null ? (
-        <Container>
-        <Row className="justify-content-center">
-        <Col md={6} lg={4}>
-        <Card className="mt-5 shadow-sm">
-        <Card.Body>
-        <Form>
-          <Form.Group className="mb-3">
-            <Form.Label>Username</Form.Label>
-            <Form.Control
-              type="text"
-              placeholder="Enter username"
-             value={name}
-          onChange={onChangeName}
-        />
-          </Form.Group>
-      <Form.Group className="mb-3">
-        <Form.Label>ID</Form.Label>
-        <Form.Control
-          type="text"
-          placeholder="Enter id"
-          value={id}
-          onChange={onChangeId}
-        />
-      </Form.Group>
-      <Button variant="success" onClick={handleSubmit} className="w-100" size="lg">
-        Submit
-      </Button>
-   </Form>
-        </Card.Body>
-        </Card>
-        </Col>
-        </Row>
-        </Container>
-      ) : (
-        <Container>
-        <Row className="justify-content-center">
-          <Col md={6} lg={4}>
-            <Card className="mt-5 shadow-sm">
-              <Card.Body>
-                <Card.Title>Signed in as {name}</Card.Title>
-                <Card.Text>You can now add comments to launches.</Card.Text>
-                <Button as={Link} to="/launches" variant="success">View launches</Button>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-        </Container>
-      )}
-    </div>
-  )
+    <main className="container page">
+      <div className="form-card">
+        {user ? (
+          <div role="status">
+            <h1>Signed in as {user.name}</h1>
+            <p>You can now add comments to launches.</p>
+            <Link to="/launches" className="button">View launches</Link>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate>
+            <h1>Log in</h1>
+            <label htmlFor="username">Username</label>
+            <input id="username" type="text" autoComplete="username" value={name}
+              onChange={(e) => setName(e.target.value)} />
+            <label htmlFor="userid">ID</label>
+            <input id="userid" type="text" value={id} onChange={(e) => setId(e.target.value)} />
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button type="submit" className="button">Log in</button>
+          </form>
+        )}
+      </div>
+    </main>
+  );
 }
 
 export default Login;

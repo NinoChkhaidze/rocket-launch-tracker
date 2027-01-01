@@ -29,7 +29,7 @@ The API is hosted on Render, so the first request may take up to a minute if the
 
 | Part | Tools |
 |---|---|
-| Frontend | React, React Router, React Bootstrap, Axios |
+| Frontend | React, React Router, Axios, plain CSS |
 | Backend | Node.js, Express |
 | Database | MongoDB |
 | Hosting | Netlify (frontend), Render (backend) |

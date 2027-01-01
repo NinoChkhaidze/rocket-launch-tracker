@@ -1,38 +1,551 @@
-.App {
+/* ---------- Shared ---------- */
+
+.container {
+  width: min(100% - 2 * var(--space-3), var(--max-width));
+  margin-inline: auto;
+}
+
+.page {
+  padding-block: calc(var(--nav-height) + var(--space-5)) var(--space-6);
+  min-height: 100vh;
+}
+
+.date {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Orange is used only for buttons and links. */
+.button {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-accent-hover);
+  color: var(--color-bg);
+}
+
+.link-button {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.button:disabled,
+.link-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo--empty {
+  background: linear-gradient(160deg, var(--color-card), var(--color-bg));
+}
+
+.status {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status--success { color: var(--color-success); }
+.status--failure { color: var(--color-failure); }
+.status--neutral { color: var(--color-text); }
+
+.state {
+  padding: var(--space-6) var(--space-3);
   text-align: center;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+/* ---------- Navbar ---------- */
+
+.navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  background: linear-gradient(rgb(10 12 16 / 0.7), transparent);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
+.navbar--solid {
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: min(100% - 2 * var(--space-3), var(--max-width));
+  height: var(--nav-height);
+  margin-inline: auto;
+}
+
+.navbar__logo {
+  color: var(--color-heading);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar__logo:hover {
+  color: var(--color-heading);
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.navbar__link {
+  text-decoration: none;
+}
+
+.navbar__link.active {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.navbar__user {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-heading);
+}
+
+@media (max-width: 480px) {
+  .navbar__inner,
+  .navbar__links {
+    gap: var(--space-2);
+  }
+
+  .navbar__logo {
+    font-size: 1rem;
+  }
+
+  .navbar__links {
+    font-size: 0.9rem;
+  }
+
+  .navbar__links .link-button {
+    padding-inline: 0;
   }
 }
 
-.App-header {
-  background-color: #282c34;
+/* ---------- Hero and mission banner ---------- */
+
+.hero,
+.banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.hero {
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
+  min-height: 28rem;
+}
+
+.banner {
+  height: 65vh;
+  min-height: 22rem;
+}
+
+.hero__photo,
+.banner__photo {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__photo {
+  object-position: 55% center;
+}
+
+/* Fade the photo into the page background. */
+.hero::after,
+.banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 40%, rgb(10 12 16 / 0.75) 75%, var(--color-bg));
+}
+
+.hero__content,
+.banner__content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero__content {
+  padding: 0 var(--space-3) var(--space-6);
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.25rem, 7vw, 4.5rem);
+}
+
+.banner h1 {
+  margin: 0;
+  padding-bottom: var(--space-4);
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Search and filters ---------- */
+
+.launches {
+  padding-block: var(--space-3) var(--space-6);
   min-height: 100vh;
+}
+
+.launches:focus {
+  outline: none;
+}
+
+.search {
+  margin-bottom: var(--space-5);
+}
+
+.search__box,
+.pill,
+.form-card input,
+.form-card textarea {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  color: var(--color-heading);
+}
+
+.search__box {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-pill);
+}
+
+.search__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.pill {
+  max-width: 100%;
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-3);
+  appearance: none;
+  /* Small chevron drawn with gradients. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text) 50%),
+    linear-gradient(135deg, var(--color-text) 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  background-position: right 19px center, right 14px center;
+  border-radius: var(--radius-pill);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.search__filters .pill {
+  max-width: 16rem;
+}
+
+.pill--active {
+  border-color: var(--color-heading);
+}
+
+/* ---------- Launch grid and cards ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 960px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.fade {
+  min-width: 0;
+  opacity: 0;
+}
+
+.fade--in {
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-card);
+  transition: transform 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.card__media .photo {
+  transition: transform 0.4s ease;
+}
+
+.card:hover .photo {
+  transform: scale(1.06);
+}
+
+.card__body {
+  padding: var(--space-3);
+}
+
+.card__body p {
+  margin: 0;
+}
+
+.card__title {
+  margin: var(--space-2) 0;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.card__title a {
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+.card__title a:hover {
+  text-decoration: underline;
+}
+
+.card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Put the focus ring around the whole card. */
+.card__title a:focus-visible {
+  outline: none;
+}
+
+.card:has(a:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* ---------- Mission page ---------- */
+
+.keyfacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.keyfacts dt,
+.details dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.keyfacts dd,
+.details dd {
+  margin: 0;
+  color: var(--color-heading);
+}
+
+.mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  padding-bottom: var(--space-6);
+}
+
+@media (min-width: 800px) {
+  .mission { grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); }
+}
+
+.mission__story {
+  max-width: 65ch;
+}
+
+.details {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.panel {
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.panel .button {
+  margin-bottom: var(--space-3);
+}
+
+.comments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.comment p {
+  margin: 0;
+}
+
+.comment__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.comment__meta strong {
+  color: var(--color-heading);
+}
+
+.comment__text {
+  white-space: pre-wrap;
+}
+
+.comment__actions .link-button {
+  padding: 0;
+}
+
+.comment__actions {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* ---------- Forms ---------- */
+
+.form-card {
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.form-card h1 {
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.form-card form {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  gap: var(--space-2);
 }
 
-.App-link {
-  color: #61dafb;
+.form-card input,
+.form-card textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background-color: var(--color-bg);
+  resize: vertical;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+.form-card form .button {
+  margin-top: var(--space-3);
+}
+
+.form-error {
+  margin: 0;
+  color: var(--color-failure);
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .fade {
+    opacity: 1;
   }
-  to {
-    transform: rotate(360deg);
+
+  .fade--in,
+  .card,
+  .card__media .photo {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:hover .photo {
+    transform: none;
   }
 }
