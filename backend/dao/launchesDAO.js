@@ -102,7 +102,7 @@ export default class LaunchesDAO {
     ])
 
     return {
-      year: sorted(years.map((year) => year._id)),
+      year: sorted(years.map((year) => year._id)).reverse(),
       rocket: sorted(rocket),
       result: sorted(status),
       company: sorted(company)
