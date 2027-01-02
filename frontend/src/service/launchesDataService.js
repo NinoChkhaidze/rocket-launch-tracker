@@ -10,7 +10,8 @@ import axios from "axios";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/v1/nc582/launches`;
 
 const LaunchesDataService = {
-  getAll: (page, itemsPerPage) => axios.get(`${API}?page=${page}&itemsPerPage=${itemsPerPage}`),
+  getAll: (params) => axios.get(API, { params }),
+  getFilters: () => axios.get(`${API}/filters`),
   get: (id) => axios.get(`${API}/id/${id}`),
   createComment: (data) => axios.post(`${API}/comment`, data),
   updateComment: (data) => axios.put(`${API}/comment`, data),

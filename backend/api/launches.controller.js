@@ -9,12 +9,17 @@ import LaunchesDAO from "../dao/launchesDAO.js"
 export default class LaunchesController {
   static async apiGetLaunches(req, res) {
     try {
-      const itemsPerPage = req.query.itemsPerPage ? parseInt(req.query.itemsPerPage) : 20
-      const pageNumber = req.query.page ? parseInt(req.query.page) : 0
+      const requested = parseInt(req.query.itemsPerPage)
+      const itemsPerPage = requested > 0 ? Math.min(requested, 50) : 20
+      const pageNumber = Math.max(parseInt(req.query.page) || 0, 0)
       let filters = {}
 
       if (req.query.name) {
         filters.name = req.query.name
+      }
+
+      if (req.query.year) {
+        filters.year = req.query.year
       }
 
       if (req.query.status) {
@@ -47,6 +52,15 @@ export default class LaunchesController {
         filters,
         total_results: totalNumLaunches
       })
+    } catch (error) {
+      console.error(error)
+      res.status(500).json({ error: error.message })
+    }
+  }
+
+  static async apiGetFilters(req, res) {
+    try {
+      res.json(await LaunchesDAO.getFilters())
     } catch (error) {
       console.error(error)
       res.status(500).json({ error: error.message })

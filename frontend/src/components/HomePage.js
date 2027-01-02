@@ -4,68 +4,84 @@ CUD Node.js Data using React.js
 Date: November 20, 2026
 */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Hero from "./Hero";
 import SearchFilters from "./SearchFilters";
 import LaunchGrid from "./LaunchGrid";
 import Pagination from "./Pagination";
 import StateMessage from "./StateMessage";
 import LaunchesDataService from "../service/launchesDataService";
-import { getCompany, getResult, getRocket, getYear, uniqueValues } from "../utils/launches";
 
-// The API cannot filter by year and matches one page at a time,
-// so load the whole (small) data set once and filter it here.
-const ALL_LAUNCHES = 1000;
 const noFilters = { name: "", year: "", rocket: "", result: "", company: "" };
-const getters = { year: getYear, rocket: getRocket, result: getResult, company: getCompany };
+const noOptions = { year: [], rocket: [], result: [], company: [] };
 
 function HomePage() {
   const [launches, setLaunches] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [options, setOptions] = useState(noOptions);
   const [status, setStatus] = useState("loading");
   const [filters, setFilters] = useState(noFilters);
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState(6);
+  const [attempt, setAttempt] = useState(0);
   const resultsRef = useRef(null);
+  const { year, rocket, result, company } = filters;
 
-  const loadLaunches = useCallback(() => {
-    setStatus("loading");
-    LaunchesDataService.getAll(0, ALL_LAUNCHES)
+  // Search only after typing has paused for 300 ms.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(filters.name.trim());
+      setPage(0);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [filters.name]);
+
+  useEffect(() => {
+    LaunchesDataService.getFilters()
+      .then((response) => setOptions(response.data))
+      .catch((error) => console.error("Error retrieving filters:", error));
+  }, [attempt]);
+
+  useEffect(() => {
+    // Set when a newer request starts, so a late reply is ignored.
+    let outdated = false;
+    LaunchesDataService.getAll({
+      page, itemsPerPage: perPage, name: search, year, rocket, status: result, company,
+    })
       .then((response) => {
-        setLaunches(response.data.launches || []);
+        if (outdated) return;
+        setLaunches(response.data.launches);
+        setTotal(response.data.total_results);
         setStatus("ready");
       })
       .catch((error) => {
+        if (outdated) return;
         console.error("Error retrieving launches:", error);
         setStatus("error");
       });
-  }, []);
+    return () => {
+      outdated = true;
+    };
+  }, [page, perPage, search, year, rocket, result, company, attempt]);
 
-  useEffect(() => {
-    loadLaunches();
-  }, [loadLaunches]);
+  const pageCount = Math.max(1, Math.ceil(total / perPage));
 
-  const options = useMemo(
-    () => Object.fromEntries(
-      Object.entries(getters).map(([key, getter]) => [key, uniqueValues(launches, getter)])
-    ),
-    [launches]
-  );
+  const retry = () => {
+    setStatus("loading");
+    setAttempt(attempt + 1);
+  };
 
-  const search = filters.name.trim().toLowerCase();
-  const matches = launches.filter(
-    (launch) =>
-      (launch.name || "").toLowerCase().includes(search) &&
-      Object.entries(getters).every(
-        ([key, getter]) => !filters[key] || getter(launch) === filters[key]
-      )
-  );
-  const pageCount = Math.max(1, Math.ceil(matches.length / perPage));
-  const visible = matches.slice(page * perPage, (page + 1) * perPage);
-
-  // Any change to the filters goes back to the first page.
+  // Any change to the dropdowns goes back to the first page.
   const applyFilters = (newFilters) => {
     setFilters(newFilters);
     setPage(0);
+  };
+
+  // Clears the search right away, without the typing delay.
+  const showAll = () => {
+    applyFilters(noFilters);
+    setSearch("");
   };
 
   const browse = () => {
@@ -81,8 +97,12 @@ function HomePage() {
         <SearchFilters
           filters={filters}
           options={options}
-          onChange={(key, value) => applyFilters({ ...filters, [key]: value })}
-          onClear={() => applyFilters(noFilters)}
+          onChange={(key, value) => {
+            // The search resets the page in its timer, after the typing delay.
+            if (key === "name") setFilters({ ...filters, name: value });
+            else applyFilters({ ...filters, [key]: value });
+          }}
+          onClear={showAll}
         />
 
         {status === "loading" && (
@@ -94,20 +114,20 @@ function HomePage() {
         {status === "error" && (
           <StateMessage title="Could not load launches" isError>
             <p>Check your connection and try again.</p>
-            <button type="button" className="button" onClick={loadLaunches}>Try again</button>
+            <button type="button" className="button" onClick={retry}>Try again</button>
           </StateMessage>
         )}
 
-        {status === "ready" && matches.length === 0 && (
+        {status === "ready" && total === 0 && (
           <StateMessage title="No launches found">
             <p>Try a different search or remove a filter.</p>
-            <button type="button" className="button" onClick={() => applyFilters(noFilters)}>Show all</button>
+            <button type="button" className="button" onClick={showAll}>Show all</button>
           </StateMessage>
         )}
 
-        {status === "ready" && matches.length > 0 && (
+        {status === "ready" && total > 0 && (
           <>
-            <LaunchGrid launches={visible} />
+            <LaunchGrid launches={launches} />
             <Pagination
               page={page}
               pageCount={pageCount}

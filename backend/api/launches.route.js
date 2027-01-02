@@ -10,6 +10,7 @@ import CommentsController from "./comments.controller.js"
 
 const router = express.Router()
 router.route("/").get(LaunchesController.apiGetLaunches)
+router.route("/filters").get(LaunchesController.apiGetFilters)
 router.route("/id/:id").get(LaunchesController.apiGetLaunchById)
 
 router.route("/comment")
