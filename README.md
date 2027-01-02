@@ -137,7 +137,8 @@ frontend/           React app
 
 ## Limitations and next steps
 
-- **Sign-in:** login is a simple username and ID, with no password. The API checks that a comment's user ID matches before editing or deleting it, but it doesn't verify who the user is. Real authentication is the next step.
+- **Live updates:** the app shows a saved copy of the launches, so new launches and results don't appear on their own. Adding live updates is the next step.
+- **Sign-in:** login is a simple username and ID, with no password. The API checks that a comment's user ID matches before editing or deleting it, but it doesn't verify who the user is. Adding real authentication would fix this.
 
 ## Data
 
