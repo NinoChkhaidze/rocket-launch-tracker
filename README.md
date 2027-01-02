@@ -9,21 +9,27 @@ The API is hosted on Render, so the first request may take up to a minute if the
 
 ## Screenshots
 
-**Launches page**
+**Home page**
 
-![Launches page with search, company filter and launch cards](screenshot.png)
+![Home page with a night launch photo and a Browse launches button](home.png)
 
-**Launch details page**
+**Launches**
 
-![Details page for a Starship launch, with photo, facts and mission description](launch-details.png)
+![Search box, year, rocket, result and company filters, and launch cards](screenshot.png)
+
+**Mission page**
+
+![Mission page for a Starship launch, with photo, key facts, mission story and comments](launch-details.png)
 
 ## Features
 
 - Browse launches page by page, with 3, 6 or 12 per page
 - Search by launch name
-- Filter by launch company
+- Filter by year, rocket, result and company, alone or together
+- Searching, filtering and paging happen on the server, so the browser downloads one page at a time
 - View one launch together with its comments
 - Log in with a username and ID to add comments, and edit or delete your own
+- Works on phone, tablet and desktop, and with a keyboard
 
 ## Tech stack
 
@@ -53,6 +59,7 @@ Base path: `/api/v1/nc582/launches`
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/` | List launches, with filters and pagination |
+| GET | `/filters` | List the years, rockets, results and companies to filter by |
 | GET | `/id/:id` | Get one launch and its comments |
 | POST | `/comment` | Add a comment |
 | PUT | `/comment` | Edit a comment |
@@ -62,12 +69,15 @@ The list accepts these query parameters:
 
 | Parameter | Meaning |
 |---|---|
-| `name`, `status`, `rocket`, `mission` | Partial match, ignores letter case |
-| `company` | Exact company name |
+| `name`, `mission` | Partial match, ignores letter case |
+| `year` | Launch year in UTC, such as `2026` |
+| `rocket`, `status`, `company` | Exact name |
 | `page` | Page number, starting at 0 |
-| `itemsPerPage` | Launches per page (default 20) |
+| `itemsPerPage` | Launches per page (default 20, maximum 50) |
 
-Example: `/api/v1/nc582/launches?rocket=falcon&page=0&itemsPerPage=10`
+The list is sorted newest first and returns only the fields a launch card shows, plus `total_results`.
+
+Example: `/api/v1/nc582/launches?company=SpaceX&year=2026&page=0&itemsPerPage=6`
 
 ## Run it locally
 
@@ -127,13 +137,11 @@ frontend/           React app
 
 ## Limitations and next steps
 
-- **Filters:** the API can also filter by status, rocket and mission, but the app doesn't have controls for those yet.
 - **Sign-in:** login is a simple username and ID, with no password. The API checks that a comment's user ID matches before editing or deleting it, but it doesn't verify who the user is. Real authentication is the next step.
-- **Tests:** add automated tests for the API.
 
 ## Data
 
-The app uses a sample of launches from [The Space Devs](https://thespacedevs.com) Launch Library API, saved in September 2026. It shows this saved copy, not live updates.
+Launches come from [The Space Devs](https://thespacedevs.com) Launch Library API. The live app shows a saved copy of about 1,200 launches, from December 2022 to February 2027, not live updates. `database_export/` holds a smaller sample of 25 launches for running the app locally.
 
 ## Author
 
